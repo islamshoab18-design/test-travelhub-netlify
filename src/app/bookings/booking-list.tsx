@@ -9,7 +9,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { useToast } from '@/hooks/use-toast';
 import { Trash2, Frown, Calendar, Users } from 'lucide-react';
-import { format, parseISO, isValid } from 'date-fns';
+import { format, parseISO, isValid, differenceInCalendarDays } from 'date-fns';
 
 export default function BookingList() {
   const { isAuthenticated } = useAuth();
@@ -26,6 +26,10 @@ export default function BookingList() {
   };
 
   const getTotalPrice = (checkIn: string, checkOut: string, price: number, guests: number) => {
+    if (!checkIn || !checkOut) {
+        return price * guests;
+    }
+
     const checkInDate = parseISO(checkIn);
     const checkOutDate = parseISO(checkOut);
 
@@ -33,7 +37,7 @@ export default function BookingList() {
         return price * guests;
     }
 
-    const nights = Math.ceil((checkOutDate.getTime() - checkInDate.getTime()) / (1000 * 3600 * 24));
+    const nights = differenceInCalendarDays(checkOutDate, checkInDate);
     return price * guests * (nights > 0 ? nights : 1);
   }
 
@@ -83,7 +87,7 @@ export default function BookingList() {
             <CardContent className="p-0 mt-4 space-y-2">
                 <div className="flex items-center gap-2 text-sm">
                     <Calendar className="w-4 h-4 text-muted-foreground" />
-                    {booking.checkIn && booking.checkOut ? (
+                    {booking.checkIn && booking.checkOut && isValid(parseISO(booking.checkIn)) && isValid(parseISO(booking.checkOut)) ? (
                       <span>{format(parseISO(booking.checkIn), "PPP")} to {format(parseISO(booking.checkOut), "PPP")}</span>
                     ) : (
                       <span>Date not available</span>
