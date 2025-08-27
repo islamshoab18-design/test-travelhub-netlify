@@ -5,9 +5,15 @@ import { useLocalStorage } from '@/hooks/use-local-storage';
 import type { Booking, Destination } from '@/types';
 import { useAuth } from './auth-context';
 
+type BookingDetails = {
+  checkIn: Date;
+  checkOut: Date;
+  guests: number;
+}
+
 interface BookingContextType {
   bookings: Booking[];
-  addBooking: (destination: Destination) => Booking | null;
+  addBooking: (destination: Destination, details: BookingDetails) => Booking | null;
   cancelBooking: (bookingId: string) => void;
   isBooked: (destinationId: string) => boolean;
 }
@@ -20,7 +26,7 @@ export function BookingProvider({ children }: { children: ReactNode }) {
 
   const userBookings = user ? allBookings.filter(b => b.userId === user.email) : [];
 
-  const addBooking = (destination: Destination): Booking | null => {
+  const addBooking = (destination: Destination, details: BookingDetails): Booking | null => {
     if (!user || !user.email) {
       console.error("User must be logged in to book.");
       return null;
@@ -30,6 +36,7 @@ export function BookingProvider({ children }: { children: ReactNode }) {
       userId: user.email,
       destination,
       bookingDate: new Date().toISOString(),
+      ...details
     };
     setAllBookings(prev => [...prev, newBooking]);
     return newBooking;

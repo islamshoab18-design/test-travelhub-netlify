@@ -1,8 +1,8 @@
 'use client';
 
+import { useState } from 'react';
 import Image from 'next/image';
 import { useAuth } from '@/contexts/auth-context';
-import { useBooking } from '@/contexts/booking-context';
 import { Button } from '@/components/ui/button';
 import {
   Card,
@@ -12,8 +12,17 @@ import {
   CardHeader,
   CardTitle,
 } from '@/components/ui/card';
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from '@/components/ui/dialog';
 import type { Destination } from '@/types';
-import { useToast } from '@/hooks/use-toast';
+import { BookingForm } from './booking-form';
+import { useBooking } from '@/contexts/booking-context';
 
 interface DestinationCardProps {
   destination: Destination;
@@ -21,25 +30,9 @@ interface DestinationCardProps {
 
 export function DestinationCard({ destination }: DestinationCardProps) {
   const { isAuthenticated } = useAuth();
-  const { addBooking, isBooked } = useBooking();
-  const { toast } = useToast();
+  const { isBooked } = useBooking();
+  const [isDialogOpen, setDialogOpen] = useState(false);
 
-  const handleBook = () => {
-    const booking = addBooking(destination);
-    if (booking) {
-      toast({
-        title: "Booking Successful!",
-        description: `You've booked a trip to ${destination.name}.`,
-      });
-    } else {
-        toast({
-            title: "Login Required",
-            description: "Please log in to book a destination.",
-            variant: "destructive"
-        })
-    }
-  };
-  
   const alreadyBooked = isBooked(destination.id);
 
   return (
@@ -61,9 +54,25 @@ export function DestinationCard({ destination }: DestinationCardProps) {
       </CardContent>
       <CardFooter className="flex justify-between items-center p-6 pt-0 bg-muted/50">
         <p className="text-xl font-bold text-primary">${destination.price}</p>
-        <Button onClick={handleBook} disabled={!isAuthenticated || alreadyBooked} variant={alreadyBooked ? "secondary" : "default"}>
-          {alreadyBooked ? "Booked" : "Book Now"}
-        </Button>
+        <Dialog open={isDialogOpen} onOpenChange={setDialogOpen}>
+          <DialogTrigger asChild>
+            <Button
+              disabled={!isAuthenticated || alreadyBooked}
+              variant={alreadyBooked ? 'secondary' : 'default'}
+            >
+              {alreadyBooked ? 'Booked' : 'Book Now'}
+            </Button>
+          </DialogTrigger>
+          <DialogContent className="sm:max-w-[425px]">
+            <DialogHeader>
+              <DialogTitle>Book Your Stay</DialogTitle>
+              <DialogDescription>
+                Fill in the details for your trip to {destination.name}.
+              </DialogDescription>
+            </DialogHeader>
+            <BookingForm destination={destination} onBookingSuccess={() => setDialogOpen(false)} />
+          </DialogContent>
+        </Dialog>
       </CardFooter>
     </Card>
   );

@@ -16,4 +16,7 @@ export interface Booking {
   userId: string;
   destination: Destination;
   bookingDate: string;
+  checkIn: Date;
+  checkOut: Date;
+  guests: number;
 }

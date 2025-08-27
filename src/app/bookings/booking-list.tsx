@@ -7,7 +7,8 @@ import { useBooking } from '@/contexts/booking-context';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { useToast } from '@/hooks/use-toast';
-import { Trash2, Frown } from 'lucide-react';
+import { Trash2, Frown, Calendar, Users } from 'lucide-react';
+import { format } from 'date-fns';
 
 export default function BookingList() {
   const { isAuthenticated } = useAuth();
@@ -53,7 +54,7 @@ export default function BookingList() {
     <div className="space-y-6">
       {bookings.map((booking) => (
         <Card key={booking.id} className="flex flex-col md:flex-row items-center overflow-hidden shadow-md">
-          <div className="relative w-full h-48 md:w-1/3 md:h-full">
+          <div className="relative w-full h-56 md:w-1/3 md:h-auto">
             <Image
               src={booking.destination.image}
               alt={booking.destination.name}
@@ -64,13 +65,21 @@ export default function BookingList() {
           <div className="flex-grow w-full p-6">
             <CardHeader className="p-0">
                 <CardTitle className="font-headline text-3xl">{booking.destination.name}</CardTitle>
+                <p className="text-muted-foreground pt-1">{booking.destination.location}</p>
             </CardHeader>
-            <CardContent className="p-0 mt-2">
-                <p className="text-muted-foreground">{booking.destination.location}</p>
-                <p className="mt-4">Booked on: {new Date(booking.bookingDate).toLocaleDateString()}</p>
+            <CardContent className="p-0 mt-4 space-y-2">
+                <div className="flex items-center gap-2 text-sm">
+                    <Calendar className="w-4 h-4 text-muted-foreground" />
+                    <span>{format(new Date(booking.checkIn), "PPP")} to {format(new Date(booking.checkOut), "PPP")}</span>
+                </div>
+                <div className="flex items-center gap-2 text-sm">
+                    <Users className="w-4 h-4 text-muted-foreground" />
+                    <span>{booking.guests} guest{booking.guests > 1 ? 's' : ''}</span>
+                </div>
+                <p className="text-xs text-muted-foreground pt-2">Booked on: {new Date(booking.bookingDate).toLocaleDateString()}</p>
             </CardContent>
             <CardFooter className="p-0 mt-4 flex justify-between items-center">
-                <p className="text-xl font-bold text-primary">${booking.destination.price}</p>
+                <p className="text-xl font-bold text-primary">${booking.destination.price * booking.guests * Math.ceil((new Date(booking.checkOut).getTime() - new Date(booking.checkIn).getTime()) / (1000 * 3600 * 24))}</p>
                 <Button variant="destructive" size="sm" onClick={() => handleCancel(booking.id, booking.destination.name)}>
                     <Trash2 className="mr-2 h-4 w-4" />
                     Cancel Booking
