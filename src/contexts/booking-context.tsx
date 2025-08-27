@@ -36,7 +36,9 @@ export function BookingProvider({ children }: { children: ReactNode }) {
       userId: user.email,
       destination,
       bookingDate: new Date().toISOString(),
-      ...details
+      checkIn: details.checkIn.toISOString(),
+      checkOut: details.checkOut.toISOString(),
+      guests: details.guests
     };
     setAllBookings(prev => [...prev, newBooking]);
     return newBooking;
