@@ -18,24 +18,31 @@ import { Label } from '@/components/ui/label';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 
 export default function LoginPage() {
-  const [loginUsername, setLoginUsername] = useState('');
-  const [signupUsername, setSignupUsername] = useState('');
-  const { login } = useAuth();
+  const [loginEmail, setLoginEmail] = useState('');
+  const [loginPassword, setLoginPassword] = useState('');
+  const [signupEmail, setSignupEmail] = useState('');
+  const [signupPassword, setSignupPassword] = useState('');
+  
+  const { login, signup } = useAuth();
   const router = useRouter();
 
-  const handleLogin = (e: React.FormEvent) => {
+  const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (loginUsername.trim()) {
-      login(loginUsername.trim());
-      router.push('/');
+    if (loginEmail.trim() && loginPassword.trim()) {
+      const user = await login(loginEmail, loginPassword);
+      if (user) {
+        router.push('/');
+      }
     }
   };
 
-  const handleSignup = (e: React.FormEvent) => {
+  const handleSignup = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (signupUsername.trim()) {
-      login(signupUsername.trim());
-      router.push('/');
+    if (signupEmail.trim() && signupPassword.trim()) {
+      const user = await signup(signupEmail, signupPassword);
+      if (user) {
+        router.push('/');
+      }
     }
   };
 
@@ -52,17 +59,28 @@ export default function LoginPage() {
               <CardHeader>
                 <CardTitle>Login</CardTitle>
                 <CardDescription>
-                  Welcome back! Enter your username to log in.
+                  Welcome back! Enter your credentials to log in.
                 </CardDescription>
               </CardHeader>
-              <CardContent className="space-y-2">
+              <CardContent className="space-y-4">
                 <div className="space-y-1">
-                  <Label htmlFor="login-username">Username</Label>
+                  <Label htmlFor="login-email">Email</Label>
                   <Input
-                    id="login-username"
-                    value={loginUsername}
-                    onChange={(e) => setLoginUsername(e.target.value)}
-                    placeholder="e.g. globetrotter"
+                    id="login-email"
+                    type="email"
+                    value={loginEmail}
+                    onChange={(e) => setLoginEmail(e.target.value)}
+                    placeholder="e.g. you@example.com"
+                    required
+                  />
+                </div>
+                <div className="space-y-1">
+                  <Label htmlFor="login-password">Password</Label>
+                  <Input
+                    id="login-password"
+                    type="password"
+                    value={loginPassword}
+                    onChange={(e) => setLoginPassword(e.target.value)}
                     required
                   />
                 </div>
@@ -82,14 +100,26 @@ export default function LoginPage() {
                   Create an account to start your travel journey.
                 </CardDescription>
               </CardHeader>
-              <CardContent className="space-y-2">
+              <CardContent className="space-y-4">
                 <div className="space-y-1">
-                  <Label htmlFor="signup-username">Username</Label>
+                  <Label htmlFor="signup-email">Email</Label>
                   <Input
-                    id="signup-username"
-                    value={signupUsername}
-                    onChange={(e) => setSignupUsername(e.target.value)}
-                    placeholder="e.g. adventurere"
+                    id="signup-email"
+                    type="email"
+                    value={signupEmail}
+                    onChange={(e) => setSignupEmail(e.target.value)}
+                    placeholder="e.g. you@example.com"
+                    required
+                  />
+                </div>
+                 <div className="space-y-1">
+                  <Label htmlFor="signup-password">Password</Label>
+                  <Input
+                    id="signup-password"
+                    type="password"
+                    value={signupPassword}
+                    onChange={(e) => setSignupPassword(e.target.value)}
+                    placeholder="Must be at least 6 characters"
                     required
                   />
                 </div>

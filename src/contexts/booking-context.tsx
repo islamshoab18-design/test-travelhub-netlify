@@ -18,16 +18,16 @@ export function BookingProvider({ children }: { children: ReactNode }) {
   const [allBookings, setAllBookings] = useLocalStorage<Booking[]>('bookings', []);
   const { user } = useAuth();
 
-  const userBookings = user ? allBookings.filter(b => b.userId === user.name) : [];
+  const userBookings = user ? allBookings.filter(b => b.userId === user.email) : [];
 
   const addBooking = (destination: Destination): Booking | null => {
-    if (!user) {
+    if (!user || !user.email) {
       console.error("User must be logged in to book.");
       return null;
     }
     const newBooking: Booking = {
-      id: `${user.name}-${destination.id}-${Date.now()}`,
-      userId: user.name,
+      id: `${user.email}-${destination.id}-${Date.now()}`,
+      userId: user.email,
       destination,
       bookingDate: new Date().toISOString(),
     };
