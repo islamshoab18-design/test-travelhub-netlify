@@ -1,3 +1,4 @@
+
 'use client';
 
 import Link from 'next/link';
@@ -8,7 +9,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { useToast } from '@/hooks/use-toast';
 import { Trash2, Frown, Calendar, Users } from 'lucide-react';
-import { format } from 'date-fns';
+import { format, parseISO } from 'date-fns';
 
 export default function BookingList() {
   const { isAuthenticated } = useAuth();
@@ -23,6 +24,13 @@ export default function BookingList() {
       variant: "destructive"
     });
   };
+
+  const getTotalPrice = (checkIn: string, checkOut: string, price: number, guests: number) => {
+    const checkInDate = parseISO(checkIn);
+    const checkOutDate = parseISO(checkOut);
+    const nights = Math.ceil((checkOutDate.getTime() - checkInDate.getTime()) / (1000 * 3600 * 24));
+    return price * guests * (nights > 0 ? nights : 1);
+  }
 
   if (!isAuthenticated) {
     return (
@@ -70,16 +78,16 @@ export default function BookingList() {
             <CardContent className="p-0 mt-4 space-y-2">
                 <div className="flex items-center gap-2 text-sm">
                     <Calendar className="w-4 h-4 text-muted-foreground" />
-                    <span>{format(new Date(booking.checkIn), "PPP")} to {format(new Date(booking.checkOut), "PPP")}</span>
+                    <span>{format(parseISO(booking.checkIn), "PPP")} to {format(parseISO(booking.checkOut), "PPP")}</span>
                 </div>
                 <div className="flex items-center gap-2 text-sm">
                     <Users className="w-4 h-4 text-muted-foreground" />
                     <span>{booking.guests} guest{booking.guests > 1 ? 's' : ''}</span>
                 </div>
-                <p className="text-xs text-muted-foreground pt-2">Booked on: {new Date(booking.bookingDate).toLocaleDateString()}</p>
+                <p className="text-xs text-muted-foreground pt-2">Booked on: {format(parseISO(booking.bookingDate), "PPP")}</p>
             </CardContent>
             <CardFooter className="p-0 mt-4 flex justify-between items-center">
-                <p className="text-xl font-bold text-primary">${booking.destination.price * booking.guests * Math.ceil((new Date(booking.checkOut).getTime() - new Date(booking.checkIn).getTime()) / (1000 * 3600 * 24))}</p>
+                <p className="text-xl font-bold text-primary">${getTotalPrice(booking.checkIn, booking.checkOut, booking.destination.price, booking.guests)}</p>
                 <Button variant="destructive" size="sm" onClick={() => handleCancel(booking.id, booking.destination.name)}>
                     <Trash2 className="mr-2 h-4 w-4" />
                     Cancel Booking
