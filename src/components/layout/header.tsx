@@ -31,6 +31,7 @@ export function Header() {
         <nav className="hidden md:flex items-center gap-6 text-lg">
           <Link href="/" className="text-foreground/80 hover:text-primary transition-colors">Destinations</Link>
           <Link href="/bookings" className="text-foreground/80 hover:text-primary transition-colors">My Bookings</Link>
+          <Link href="/contact" className="text-foreground/80 hover:text-primary transition-colors">Contact</Link>
         </nav>
 
         <div>
