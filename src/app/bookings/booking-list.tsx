@@ -9,7 +9,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { useToast } from '@/hooks/use-toast';
 import { Trash2, Frown, Calendar, Users } from 'lucide-react';
-import { format, parseISO } from 'date-fns';
+import { format, parseISO, isValid } from 'date-fns';
 
 export default function BookingList() {
   const { isAuthenticated } = useAuth();
@@ -28,6 +28,11 @@ export default function BookingList() {
   const getTotalPrice = (checkIn: string, checkOut: string, price: number, guests: number) => {
     const checkInDate = parseISO(checkIn);
     const checkOutDate = parseISO(checkOut);
+
+    if (!isValid(checkInDate) || !isValid(checkOutDate)) {
+        return price * guests;
+    }
+
     const nights = Math.ceil((checkOutDate.getTime() - checkInDate.getTime()) / (1000 * 3600 * 24));
     return price * guests * (nights > 0 ? nights : 1);
   }
@@ -39,7 +44,7 @@ export default function BookingList() {
         <h2 className="text-2xl font-semibold mb-2">You're not logged in!</h2>
         <p className="text-muted-foreground mb-4">Please log in to see your bookings.</p>
         <Button asChild>
-          <Link href="/">Back to Destinations</Link>
+          <Link href="/login">Back to Destinations</Link>
         </Button>
       </div>
     );
@@ -78,7 +83,11 @@ export default function BookingList() {
             <CardContent className="p-0 mt-4 space-y-2">
                 <div className="flex items-center gap-2 text-sm">
                     <Calendar className="w-4 h-4 text-muted-foreground" />
-                    <span>{format(parseISO(booking.checkIn), "PPP")} to {format(parseISO(booking.checkOut), "PPP")}</span>
+                    {booking.checkIn && booking.checkOut ? (
+                      <span>{format(parseISO(booking.checkIn), "PPP")} to {format(parseISO(booking.checkOut), "PPP")}</span>
+                    ) : (
+                      <span>Date not available</span>
+                    )}
                 </div>
                 <div className="flex items-center gap-2 text-sm">
                     <Users className="w-4 h-4 text-muted-foreground" />
