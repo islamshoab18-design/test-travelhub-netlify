@@ -1,0 +1,68 @@
+import type { Destination } from '@/types';
+
+export const destinations: Destination[] = [
+  {
+    id: '1',
+    name: 'Santorini',
+    location: 'Greece',
+    description: 'Iconic blue-domed churches, stunning sunsets, and volcanic beaches.',
+    price: 1200,
+    image: 'https://picsum.photos/600/400',
+  },
+  {
+    id: '2',
+    name: 'Kyoto',
+    location: 'Japan',
+    description: 'Ancient temples, beautiful gardens, and traditional geishas.',
+    price: 1500,
+    image: 'https://picsum.photos/600/401',
+  },
+  {
+    id: '3',
+    name: 'Bora Bora',
+    location: 'French Polynesia',
+    description: 'Overwater bungalows, crystal-clear turquoise waters, and coral reefs.',
+    price: 2500,
+    image: 'https://picsum.photos/600/402',
+  },
+  {
+    id: '4',
+    name: 'Machu Picchu',
+    location: 'Peru',
+    description: 'Ancient Incan citadel set high in the Andes Mountains.',
+    price: 900,
+    image: 'https://picsum.photos/600/403',
+  },
+  {
+    id: '5',
+    name: 'Paris',
+    location: 'France',
+    description: 'The city of love, art, and fashion, with iconic landmarks like the Eiffel Tower.',
+    price: 1100,
+    image: 'https://picsum.photos/601/400',
+  },
+  {
+    id: '6',
+    name: 'Maldives',
+    location: 'Maldives',
+    description: 'A tropical paradise known for its luxurious resorts and vibrant marine life.',
+    price: 2800,
+    image: 'https://picsum.photos/601/401',
+  },
+  {
+    id: '7',
+    name: 'Serengeti National Park',
+    location: 'Tanzania',
+    description: 'Home to the Great Migration, offering incredible wildlife viewing opportunities.',
+    price: 1800,
+    image: 'https://picsum.photos/601/402',
+  },
+  {
+    id: '8',
+    name: 'Rome',
+    location: 'Italy',
+    description: 'A city rich in history, with ancient ruins like the Colosseum and Roman Forum.',
+    price: 1000,
+    image: 'https://picsum.photos/601/403',
+  },
+];
